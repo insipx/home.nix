@@ -67,7 +67,6 @@
           rust-overlay.overlays.default
           jujutsu.overlays.default
           environments.overlays.default
-          sccache.overlays.default
           unfree.overlays.default
           llm-agents.overlays.shared-nixpkgs
           mcp-servers.overlays.default
@@ -80,16 +79,11 @@
     };
   flake =
     let
-      darwinCommon =
-        { ... }:
-        {
-          imports = [
-            inputs.catppuccin.homeModules.catppuccin
-            inputs.doom-emacs.homeModule
-            ./home-manager
-            ./home-manager/machine-specific/mac
-          ];
-        };
+      darwinCommon = [
+        inputs.catppuccin.homeModules.catppuccin
+        ./home-manager
+        ./home-manager/machine-specific/mac
+      ];
     in
     {
       nixosConfigurations.tanjiro = inputs.nixpkgs.lib.nixosSystem rec {
@@ -107,6 +101,12 @@
           ./cachix.nix
           ./common.nix
           ./sops
+          ./modules/options.nix
+          {
+            my.username = "insipx";
+            my.remoteBuilders.enable = true;
+            my.ageKey = "/etc/nixos/keys/age-yubi-identity-e5e2e0d8.txt";
+          }
           home-manager.nixosModules.home-manager
           inputs.catppuccin.nixosModules.default
           inputs.shadow-nvim.nixosModules.default
@@ -244,105 +244,115 @@
           )
         ];
       };
-      darwinConfigurations.cyllene = inputs.nix-darwin.lib.darwinSystem {
-        system = "aarch64-darwin";
-        modules = with inputs; [
-          ./modules/options.nix
-          {
+      darwinConfigurations.cyllene =
+        let
+          options = {
             my.username = "insipx";
             my.remoteBuilders.enable = true;
-          }
-          ./darwin-config.nix
-          ./common.nix
-          ./cachix.nix
-          ./sops
-          ./cyllene
-          home-manager.darwinModules.home-manager
-          sops-nix.darwinModules.sops
-          shadow-nvim.darwinModules.shadow-nvim
-          ({ config, ... }: {
-            system.primaryUser = config.my.username;
-            nix.settings.trusted-users = [
-              "root"
-              "nixbuilder"
-              config.my.username
-            ];
-          })
-          {
-            home-manager = {
-              sharedModules = [
-                inputs.sops-nix.homeManagerModules.sops
+            my.ageKey = "/Users/insipx/Library/Application Support/sops/age/keys.txt";
+          };
+        in
+        inputs.nix-darwin.lib.darwinSystem {
+          system = "aarch64-darwin";
+          modules = with inputs; [
+            ./modules/options.nix
+            ./darwin-config.nix
+            ./common.nix
+            ./cachix.nix
+            ./sops
+            ./cyllene
+            options
+            home-manager.darwinModules.home-manager
+            sops-nix.darwinModules.sops
+            shadow-nvim.darwinModules.shadow-nvim
+            ({ config, ... }: {
+              home-manager = {
+                sharedModules = [
+                  inputs.sops-nix.homeManagerModules.sops
+                  ./modules/options.nix
+                ];
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                users."${config.my.username}" = _: { imports = [ options ] ++ darwinCommon; };
+                extraSpecialArgs = { inherit inputs; };
+              };
+              system.primaryUser = config.my.username;
+              nix.settings.trusted-users = [
+                "root"
+                "nixbuilder"
+                config.my.username
               ];
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              users.andrewplaza = darwinCommon;
-              extraSpecialArgs = { inherit inputs; };
-            };
-          }
-          (
-            { config, ... }:
-            {
-              # Use the configured pkgs from perSystem
-              nixpkgs.pkgs = withSystem config.nixpkgs.hostPlatform.system (
-                { pkgs, ... }: # perSystem module arguments
-                pkgs
-              );
-            }
-          )
-        ];
-        specialArgs = {
-          inherit inputs;
+            })
+            (
+              { config, ... }:
+              {
+                # Use the configured pkgs from perSystem
+                nixpkgs.pkgs = withSystem config.nixpkgs.hostPlatform.system (
+                  { pkgs, ... }: # perSystem module arguments
+                  pkgs
+                );
+              }
+            )
+          ];
+          specialArgs = {
+            inherit inputs;
+          };
         };
-      };
-      darwinConfigurations.kusanagi = inputs.nix-darwin.lib.darwinSystem {
-        system = "aarch64-darwin";
-        modules = with inputs; [
-          ./modules/options.nix
-          {
-            my.username = "andrewplaza";
-            my.remoteBuilders.enable = true;
-          }
-          ./darwin-config.nix
-          ./common.nix
-          ./cachix.nix
-          ./sops
-          ./kusanagi
-          home-manager.darwinModules.home-manager
-          sops-nix.darwinModules.sops
-          shadow-nvim.darwinModules.shadow-nvim
-          ({ config, ... }: {
-            system.primaryUser = config.my.username;
-            nix.settings.trusted-users = [
-              "root"
-              "nixbuilder"
-              config.my.username
-            ];
-          })
-          {
-            home-manager = {
-              sharedModules = [
-                inputs.sops-nix.homeManagerModules.sops
+      darwinConfigurations.kusanagi =
+        let
+          options = {
+            my = {
+              username = "andrewplaza";
+              remoteBuilders.enable = true;
+              my.ageKey = "/etc/nixos/keys/age-yubi-kusanagi.txt";
+            };
+          };
+        in
+        inputs.nix-darwin.lib.darwinSystem {
+          system = "aarch64-darwin";
+          modules = with inputs; [
+            ./modules/options.nix
+            ./darwin-config.nix
+            ./common.nix
+            ./cachix.nix
+            ./sops
+            options
+            home-manager.darwinModules.home-manager
+            sops-nix.darwinModules.sops
+            shadow-nvim.darwinModules.shadow-nvim
+            ({ config, ... }: {
+              system.primaryUser = config.my.username;
+              nix.settings.trusted-users = [
+                "root"
+                "nixbuilder"
+                config.my.username
               ];
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              users.andrewplaza = darwinCommon;
-              extraSpecialArgs = { inherit inputs; };
-            };
-          }
-          (
-            { config, ... }:
+            })
             {
-              # Use the configured pkgs from perSystem
-              nixpkgs.pkgs = withSystem config.nixpkgs.hostPlatform.system (
-                { pkgs, ... }: # perSystem module arguments
-                pkgs
-              );
+              home-manager = {
+                sharedModules = [
+                  inputs.sops-nix.homeManagerModules.sops
+                ];
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                users.andrewplaza = _: { imports = [ options ] ++ darwinCommon; };
+                extraSpecialArgs = { inherit inputs; };
+              };
             }
-          )
-        ];
-        specialArgs = {
-          inherit inputs;
+            (
+              { config, ... }:
+              {
+                # Use the configured pkgs from perSystem
+                nixpkgs.pkgs = withSystem config.nixpkgs.hostPlatform.system (
+                  { pkgs, ... }: # perSystem module arguments
+                  pkgs
+                );
+              }
+            )
+          ];
+          specialArgs = {
+            inherit inputs;
+          };
         };
-      };
     };
 }

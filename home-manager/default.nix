@@ -9,11 +9,9 @@
     ./jujutsu.nix
     ./git.nix
     ./fish.nix
-    ./lspmux.nix
     ./mcp.nix
     ./claude
     ./neovide.nix
-    ./emacs.nix
     ./secrets.nix
     #   (import privateConfiguration)
   ];
@@ -132,8 +130,6 @@
       CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION = "1000";
       # setup a profile "aws configure --profile tigris to enter secret keys"
       # TODO: maybe use sops for secrets
-      # AWS_PROFILE = "tigris";
-      # RUSTC_WRAPPER = "${pkgs.sccache_wrapper}/bin/sccache_wrapper";
     };
   };
   # allows apps to find fonts

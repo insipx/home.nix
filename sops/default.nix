@@ -11,6 +11,8 @@ in
   sops = {
     defaultSopsFile = ./../secrets/env.yaml;
     age = {
+      plugins = [ pkgs.age-plugin-yubikey ];
+      keyFile = config.my.ageKey;
       generateKey = false;
     };
     secrets = {

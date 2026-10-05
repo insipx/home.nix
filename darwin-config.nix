@@ -64,6 +64,11 @@ in
     home = "/Users/${username}";
     shell = pkgs.fish;
   };
+  users.users.nixbuilder = {
+    home = "/Users/nixbuilder";
+    description = "Nix Remote Builder Account";
+    shell = pkgs.fish;
+  };
 
   # The platform the configuration will be used on.
   nixpkgs.hostPlatform = "aarch64-darwin";
@@ -82,8 +87,11 @@ in
       "pinentry-mac"
     ];
     casks = [
+      "firefox@nightly"
+      "hewigovens/tap/jayjay"
       "aldente"
-      "docker"
+      "docker-desktop"
+      "bitwarden"
     ];
     onActivation = {
       autoUpdate = true;

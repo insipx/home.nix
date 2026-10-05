@@ -5,6 +5,9 @@
   config,
   ...
 }:
+let
+  username = config.my.username;
+in
 {
   imports = [ inputs.mcp-servers.homeManagerModules.default ];
 
@@ -29,12 +32,6 @@
         "auth"
         "token"
       ];
-    };
-
-    notion = {
-      enable = true;
-      # Create this file with: NOTION_TOKEN=ntn_xxx
-      envFile = "${config.home.homeDirectory}/.config/mcp/notion.env";
     };
   };
 
@@ -106,11 +103,11 @@
     settings = {
       projects = {
         "/home/insipx".trust_level = "trusted";
-        "/Users/andrewplaza".trust_level = "trusted";
-        "/Users/andrewplaza/code/insipx/jupiter".trust_level = "trusted";
-        "/Users/andrewplaza/code/insipx/nixos-lab".trust_level = "trusted";
-        "/Users/andrewplaza/code/insipx/neovim".trust_level = "trusted";
-        "/Users/andrewplaza/code/insipx/website".trust_level = "trusted";
+        "/Users/${username}".trust_level = "trusted";
+        "/Users/${username}/code/insipx/jupiter".trust_level = "trusted";
+        "/Users/${username}/code/insipx/nixos-lab".trust_level = "trusted";
+        "/Users/${username}/code/insipx/neovim".trust_level = "trusted";
+        "/Users/${username}/code/insipx/website".trust_level = "trusted";
         "/private/etc/nix-darwin".trust_level = "trusted";
         "/home/insipx/code/insipx/status-display-rs".trust_level = "trusted";
         "/home/insipx/code/insipx/roasted-rs".trust_level = "trusted";

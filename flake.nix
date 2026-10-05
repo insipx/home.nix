@@ -16,23 +16,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Other Sources
-    doom-emacs = {
-      url = "github:marienz/nix-doom-emacs-unstraightened";
-      inputs = {
-        nixpkgs.follows = "";
-        # Local path while iterating on the doom config (picks up uncommitted
-        # files in the working copy — a git+file: URL would only see committed
-        # state). Switch back to git+https://github.com/insipx/doom-emacs once
-        # the config settles; this path does not exist on cyllene/kusanagi, so
-        # darwin evaluation fails while it is set.
-        # doomdir.url = "path:/home/insipx/code/insipx/doom-emacs";
-        doomdir.url = "git+https://github.com/insipx/doom-emacs";
-      };
-    };
-    doom-config = {
-      url = "github:insipx/doom-emacs";
-      flake = false;
-    };
     # The glaze <8 constraint that breaks against nixpkgs' glaze 8.0.0 affects
     # 0.55.4 and 0.56.0 alike; the pin lives in systems.nix's glaze-hyprland
     # override, not here. This ref is just the last version known good on this
@@ -71,10 +54,6 @@
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    sccache = {
-      url = "github:mozilla/sccache";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     unfree = {
       # url = "git+file:/home/insipx/code/insipx/unfree";
       url = "github:insipx/unfree/main";
@@ -90,10 +69,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # tidal.url = "github:mitchmindtree/tidalcycles.nix";
-    # rustowl = {
-    #   url = "github:nix-community/rustowl-flake";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
     swww.url = "github:LGFae/swww";
     environments = {
       url = "github:insipx/environments";

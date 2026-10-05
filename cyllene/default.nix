@@ -1,5 +1,5 @@
 _: {
-  system.defaults.smc.disableMacBookToDisplaySleep = true;
+  power.sleep.computer = "never";
   # Custom pmset commands can be injected via activation scripts
   system.activationScripts.postActivation.text = ''
     echo "Configuring server power management..."

@@ -6,7 +6,7 @@
 }:
 {
   programs.doom-emacs = {
-    enable = true;
+    enable = false;
     extraBinPackages =
       (with pkgs; [
         shellcheck
