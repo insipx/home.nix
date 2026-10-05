@@ -1,11 +1,9 @@
 {
   pkgs,
   lib,
-  config,
   ...
 }:
 {
-  nix.settings.netrc-file = config.sops.secrets.nixGithubNetrc.path;
   nix.extraOptions = ''
     !include /run/secrets/nixAccessTokens
   '';

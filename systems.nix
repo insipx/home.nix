@@ -106,7 +106,7 @@
           ./linux
           ./cachix.nix
           ./common.nix
-          ./cyllene_linux
+          ./sops
           home-manager.nixosModules.home-manager
           inputs.catppuccin.nixosModules.default
           inputs.shadow-nvim.nixosModules.default
@@ -247,47 +247,35 @@
       darwinConfigurations.cyllene = inputs.nix-darwin.lib.darwinSystem {
         system = "aarch64-darwin";
         modules = with inputs; [
+          ./modules/options.nix
+          {
+            my.username = "insipx";
+            my.remoteBuilders.enable = true;
+          }
           ./darwin-config.nix
           ./common.nix
-          ./determinate.nix
           ./cachix.nix
-          ./cyllene_linux
+          ./sops
+          ./cyllene
           home-manager.darwinModules.home-manager
           sops-nix.darwinModules.sops
           shadow-nvim.darwinModules.shadow-nvim
-          inputs.determinate.darwinModules.default
-          (
-            { config, ... }:
-            {
-              system.primaryUser = "insipx";
-              determinateNix = {
-                enable = true;
-                customSettings = {
-                  trusted-users = [
-                    "root"
-                    "insipx"
-                    "nixbuilder"
-                  ];
-                  sandbox = "relaxed";
-                  # sandbox = true;
-                  extra-experimental-features = "external-builders ca-derivations";
-                  # xcframework drvs bind Xcode first-launch content via
-                  # __impureHostDeps
-                  allowed-impure-host-deps = "/bin/sh /dev /usr/lib /System/Library /Library/Developer/PrivateFrameworks";
-                };
-                # Determinate ignores nix.settings.netrc-file (nix.enable = false),
-                # so add our github netrc on top of Determinate's own FlakeHub netrc.
-                determinateNixd.authentication.additionalNetrcSources = [
-                  config.sops.secrets.nixGithubNetrc.path
-                ];
-              };
-            }
-          )
+          ({ config, ... }: {
+            system.primaryUser = config.my.username;
+            nix.settings.trusted-users = [
+              "root"
+              "nixbuilder"
+              config.my.username
+            ];
+          })
           {
             home-manager = {
+              sharedModules = [
+                inputs.sops-nix.homeManagerModules.sops
+              ];
               useGlobalPkgs = true;
               useUserPackages = true;
-              users.insipx = darwinCommon;
+              users.andrewplaza = darwinCommon;
               extraSpecialArgs = { inherit inputs; };
             };
           }
@@ -309,22 +297,27 @@
       darwinConfigurations.kusanagi = inputs.nix-darwin.lib.darwinSystem {
         system = "aarch64-darwin";
         modules = with inputs; [
+          ./modules/options.nix
+          {
+            my.username = "andrewplaza";
+            my.remoteBuilders.enable = true;
+          }
           ./darwin-config.nix
           ./common.nix
           ./cachix.nix
+          ./sops
           ./kusanagi
           home-manager.darwinModules.home-manager
           sops-nix.darwinModules.sops
           shadow-nvim.darwinModules.shadow-nvim
-          {
-            system.primaryUser = "andrewplaza";
+          ({ config, ... }: {
+            system.primaryUser = config.my.username;
             nix.settings.trusted-users = [
               "root"
-              "andrewplaza"
               "nixbuilder"
+              config.my.username
             ];
-            # programs.shadow-nvim.enable = true;
-          }
+          })
           {
             home-manager = {
               sharedModules = [
