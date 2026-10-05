@@ -114,6 +114,7 @@
         "/private/etc/nix-darwin".trust_level = "trusted";
         "/home/insipx/code/insipx/status-display-rs".trust_level = "trusted";
         "/home/insipx/code/insipx/roasted-rs".trust_level = "trusted";
+        "/home/insipx/code/insipx/interview/matterlabs".trust_level = "trusted";
       };
 
       # Dismissed model-availability notices. Cosmetic; safe to drop.

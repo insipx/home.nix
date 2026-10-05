@@ -3,6 +3,7 @@
   programs.jujutsu = {
     enable = true;
     settings = {
+      core.fsmonitor = "watchman";
       user = {
         name = "Andrew Plaza";
         email = "github@andrewplaza.dev";

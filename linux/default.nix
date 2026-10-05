@@ -275,6 +275,7 @@ in
     hyprlock
     catppuccin-cursors.mochaDark
     rpi-imager
+    watchman
     # moonlight-qt
 
     sbctl

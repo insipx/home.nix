@@ -2396,11 +2396,11 @@
         "nvim-fff": "nvim-fff"
       },
       "locked": {
-        "lastModified": 1790047308,
-        "narHash": "sha256-e3fwl4eZ0nutdpF2O0BIq1+e/hXyXhZLJUlRknI8yNc=",
+        "lastModified": 1790629020,
+        "narHash": "sha256-+2dT/iMqUUhQz9OncjteIwjYUr/d0N5LmkSCk8ximPs=",
         "owner": "insipx",
         "repo": "neovim",
-        "rev": "d894a329b4d6ca17af0a52807c8c0d7481947df7",
+        "rev": "4b8fba6032e808e83148d7ccc371ba50c2a28b7e",
         "type": "github"
       },
       "original": {
