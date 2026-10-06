@@ -61,6 +61,12 @@
       alsa.enable = true;
       alsa.support32Bit = true;
       wireplumber.enable = true;
+      extraConfig.pipewire."10-sample-rate" = {
+        "context.properties" = {
+          "default.clock.rate" = 192000;
+          "default.clock.allowed-rates" = [ 192000 ];
+        };
+      };
     };
     # Maybe want to enable in the future
     # Enable the OpenSSH daemon.

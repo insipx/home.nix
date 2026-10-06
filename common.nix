@@ -17,6 +17,19 @@
         nix-output-monitor
         languagetool
         mermaid-cli
+        (if pkgs.stdenv.hostPlatform.isLinux then
+          pkgs.symlinkJoin {
+            name = "reaper-pipewire";
+            paths = [ pkgs.reaper ];
+            nativeBuildInputs = [ pkgs.makeWrapper ];
+            postBuild = ''
+              rm "$out/bin/reaper"
+              makeWrapper ${pkgs.pipewire.jack}/bin/pw-jack "$out/bin/reaper" \
+                --set-default PIPEWIRE_LATENCY 128/48000 \
+                --add-flags ${pkgs.reaper}/bin/reaper
+            '';
+          }
+        else pkgs.reaper)
       ]
       ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
         ollama
@@ -150,23 +163,22 @@
       #  ];
       #  protocol = "ssh-ng";
       #}
-      #{
-      #  hostName = "cyllene";
-      #  sshUser = "nixbuilder";
-      #  sshKey = "/root/.ssh/nixremote";
-      #  systems = [
-      #    "x86_64-darwin"
-      #    "aarch64-darwin"
-      #  ];
-      #  maxJobs = 8;
-      #  speedFactor = 2;
-      #  supportedFeatures = [
-      #    "nixos-test"
-      #    "benchmark"
-      #    "big-parallel"
-      #  ];
-      #  protocol = "ssh-ng";
-      #}
+      {
+        hostName = "cyllene";
+        sshUser = "nixbuilder";
+        sshKey = "/root/.ssh/nixremote";
+        systems = [
+          "aarch64-darwin"
+        ];
+        maxJobs = 8;
+        speedFactor = 2;
+        supportedFeatures = [
+          "nixos-test"
+          "benchmark"
+          "big-parallel"
+        ];
+        protocol = "ssh-ng";
+      }
     ];
     settings = {
       extra-experimental-features = [

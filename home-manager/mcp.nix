@@ -11,11 +11,7 @@ in
 {
   imports = [ inputs.mcp-servers.homeManagerModules.default ];
 
-  # Declarative MCP servers, surfaced through home-manager's programs.mcp
-  # and consumed by claude-code via enableMcpIntegration (delivered as a
-  # wrapped --plugin-dir, so ~/.claude.json is never touched).
   programs.mcp.enable = true;
-
   mcp-servers.programs = {
     filesystem = {
       enable = true;
@@ -60,7 +56,7 @@ in
   # co. are baked in.
   programs.codex = {
     enable = true;
-    package = pkgs.llm-agents.codex;
+    package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex;
     enableMcpIntegration = true;
 
     # ~/.codex/AGENTS.md: global context merged into every session, including
@@ -112,6 +108,10 @@ in
         "/home/insipx/code/insipx/status-display-rs".trust_level = "trusted";
         "/home/insipx/code/insipx/roasted-rs".trust_level = "trusted";
         "/home/insipx/code/insipx/interview/matterlabs".trust_level = "trusted";
+        "/home/insipx/code/nixpkgs".trust_level = "trusted";
+        "/home/insipx/code/insipx/website".trust_level = "trusted";
+        "/home/insipx/code/insipx/jupiter".trust_level = "trusted";
+        "/etc/nixos".trust_level = "trusted";
       };
 
       # Dismissed model-availability notices. Cosmetic; safe to drop.
@@ -151,9 +151,8 @@ in
     };
   };
   home.packages = with pkgs.llm-agents; [
-    claude-plugins
     semble
-    herdr
+    # herdr
   ];
   # `/code-review` slash command in the Codex TUI. The home-manager codex
   # module has no `prompts` option, so write the file directly.

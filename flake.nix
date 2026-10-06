@@ -20,10 +20,10 @@
     # 0.55.4 and 0.56.0 alike; the pin lives in systems.nix's glaze-hyprland
     # override, not here. This ref is just the last version known good on this
     # machine — 0.56.0 should build fine too now.
-    hyprland.url = "github:hyprwm/Hyprland?ref=v0.55.4";
-    claude-chill.url = "github:davidbeesley/claude-chill";
+    hyprland.url = "github:hyprwm/Hyprland?ref=v0.57.0";
+    hyprlock.url = "github:hyprwm/hyprlock";
     hy3 = {
-      url = "github:outfoxxed/hy3?ref=hl0.55.0"; # where {version} is the hyprland release version
+      url = "github:outfoxxed/hy3?ref=hl0.57.0"; # where {version} is the hyprland release version
       # or "github:outfoxxed/hy3" to follow the development branch.
       # (you may encounter issues if you dont do the same for hyprland)
       inputs.hyprland.follows = "hyprland";
@@ -37,7 +37,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     jujutsu = {
-      url = "github:jj-vcs/jj/v0.38.0";
+      url = "github:jj-vcs/jj/v0.47.1";
       # url = "github:jj-vcs/jj";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.rust-overlay.follows = "rust-overlay";
@@ -76,7 +76,7 @@
     };
     flake-parts.url = "github:hercules-ci/flake-parts";
     noctalia = {
-      url = "github:noctalia-dev/noctalia/v5.0.0-beta.3";
+      url = "github:noctalia-dev/noctalia/v5.3.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     textfox = {
@@ -103,16 +103,9 @@
       url = "github:github/gh-stack";
       flake = false;
     };
-    noodle-skills = {
-      url = "github:poteto/noodle";
-      flake = false;
-    };
     jujutsu-skill = {
       url = "github:danverbraganza/jujutsu-skill";
       flake = false;
-    };
-    jayjay = {
-      url = "github:hewigovens/jayjay";
     };
   };
 

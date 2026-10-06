@@ -21,9 +21,16 @@
         default = {
           enabled = true;
           position = "top";
-          start = [ "launcher" "workspaces" ];
+          start = [
+            "launcher"
+            "workspaces"
+          ];
           center = [ "active-window" ];
-          end = [ "control-center" "clock" "session" ];
+          end = [
+            "control-center"
+            "clock"
+            "session"
+          ];
         };
       };
       theme = {

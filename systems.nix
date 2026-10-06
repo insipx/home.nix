@@ -11,46 +11,7 @@
         jujutsu = prev.jujutsu.overrideAttrs {
           doCheck = false;
         };
-        # moonlight-qt 6.1.0 — still the latest release, from Sept 2024 —
-        # predates FFmpeg 9.0 removing AVVulkanDeviceContext's
-        # queue_family_decode_index and nb_decode_queues, which plvk.cpp uses.
-        # Upstream master guards them behind
-        # LIBAVUTIL_VERSION_INT < AV_VERSION_INT(60, 26, 100) but has not cut a
-        # release since, so pin the last ffmpeg that still has the fields.
-        # Same breakage as FreeBSD ports bug 297357. Drop once a release lands.
-        moonlight-qt = prev.moonlight-qt.override { ffmpeg = prev.ffmpeg_8; };
-        # Hyprland's CMake wants `find_package(glaze 7...<8)`, but the flake's
-        # glaze-hyprland is just nixpkgs' glaze with SSL/interop disabled, and
-        # nixpkgs has moved to 8.0.0. The version range rejects it, CMake falls
-        # back to a FetchContent git clone, and the sandbox has no network — so
-        # the build dies with "could not find git for clone of glaze". Pin the
-        # last 7.x here, keeping the flake's own override (hence overrideAttrs
-        # on glaze-hyprland rather than rebuilding it from prev.glaze).
-        # Hyprland is called with final.callPackage, so this reaches it.
-        # Drop once upstream pins glaze itself.
-        glaze-hyprland = prev.glaze-hyprland.overrideAttrs (_: rec {
-          version = "7.2.0";
-          src = prev.fetchFromGitHub {
-            owner = "stephenberry";
-            repo = "glaze";
-            rev = "v${version}";
-            hash = "sha256-f3NVRi3SXKo42hn0WCw7JsOK3EkdOVJIcuzhPorKjFY=";
-          };
-        });
-        # hyprland-guiutils comes from the Hyprland flake's hyprland-extras
-        # overlay and builds with the plain stdenv (gcc 15 here), but its
-        # hyprtoolkit dependency is not supplied by that flake — it resolves to
-        # nixpkgs, which builds it with gcc16Stdenv on purpose. Linking then
-        # fails on the C++23 std::format symbols hyprtoolkit references
-        # (_M_handle_unrecognized@GLIBCXX_3.4.36 is absent from gcc 15's
-        # libstdc++). Borrow hyprtoolkit's own stdenv rather than naming a gcc
-        # version, so the two cannot drift apart again.
-        hyprland-guiutils = prev.hyprland-guiutils.override {
-          inherit (prev.hyprtoolkit) stdenv;
-        };
         inherit (inputs'.hy3.packages) hy3;
-        inherit (inputs'.claude-chill.packages) claude-chill;
-        inherit (inputs'.jayjay.packages) jayjay-gpui;
       };
     in
     {
@@ -62,8 +23,8 @@
           # inputs.mozilla.overlays.firefox
           fenix.overlays.default
           # inputs.rustowl.overlays.default
-          inputs.hyprland.overlays.hyprland-packages
-          inputs.hyprland.overlays.hyprland-extras
+          # inputs.hyprland.overlays.hyprland-packages
+          # inputs.hyprland.overlays.hyprland-extras
           rust-overlay.overlays.default
           jujutsu.overlays.default
           environments.overlays.default
@@ -86,73 +47,83 @@
       ];
     in
     {
-      nixosConfigurations.tanjiro = inputs.nixpkgs.lib.nixosSystem rec {
-        system = "x86_64-linux";
-        modules = with inputs; [
-          inputs.lanzaboote.nixosModules.lanzaboote
-          disko.nixosModules.disko
-          # common.nix both defines sops.secrets and reads
-          # config.sops.secrets.nixGithubNetrc.path, so the NixOS sops module
-          # has to be here. It used to arrive transitively via jupiter-secrets;
-          # the darwin hosts import darwinModules.sops directly for the same
-          # reason.
-          sops-nix.nixosModules.sops
-          ./linux
-          ./cachix.nix
-          ./common.nix
-          ./sops
-          ./modules/options.nix
-          {
-            my.username = "insipx";
-            my.remoteBuilders.enable = true;
-            my.ageKey = "/etc/nixos/keys/age-yubi-identity-e5e2e0d8.txt";
-          }
-          home-manager.nixosModules.home-manager
-          inputs.catppuccin.nixosModules.default
-          inputs.shadow-nvim.nixosModules.default
-          {
-            programs.hyprland.portalPackage = inputs.hyprland.packages.${system}.xdg-desktop-portal-hyprland;
-            home-manager = {
-              sharedModules = [
-                inputs.sops-nix.homeModules.sops
-              ];
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              # first firefox activation clobbers the imperative profiles.ini;
-              # back up instead of failing
-              backupFileExtension = "backup";
-              users.insipx =
-                { ... }:
-                {
-                  imports = [
-                    inputs.noctalia.homeModules.default
-                    inputs.catppuccin.homeModules.catppuccin
-                    inputs.hyprland.homeManagerModules.default
-                    inputs.textfox.homeManagerModules.default
-                    inputs.doom-emacs.homeModule
-                    ./home-manager
-                    ./home-manager/machine-specific/linux
-                  ];
-                };
-              extraSpecialArgs = { inherit inputs; };
+      nixosConfigurations.tanjiro =
+        let
+          options = {
+            my = {
+              username = "insipx";
+              remoteBuilders.enable = true;
+              ageKey = "/etc/nixos/keys/age-yubikey-identity-e5e2e0d8.txt";
             };
-          }
-          # inputs.nixpkgs.nixosModules.readOnlyPkgs
-          (
-            { config, ... }:
+          };
+        in
+        inputs.nixpkgs.lib.nixosSystem rec {
+          system = "x86_64-linux";
+          modules = with inputs; [
+            inputs.lanzaboote.nixosModules.lanzaboote
+            disko.nixosModules.disko
+            # common.nix both defines sops.secrets and reads
+            # config.sops.secrets.nixGithubNetrc.path, so the NixOS sops module
+            # has to be here. It used to arrive transitively via jupiter-secrets;
+            # the darwin hosts import darwinModules.sops directly for the same
+            # reason.
+            sops-nix.nixosModules.sops
+            ./linux
+            ./cachix.nix
+            ./common.nix
+            ./sops
+            ./modules/options.nix
+            options
+            home-manager.nixosModules.home-manager
+            inputs.catppuccin.nixosModules.default
+            inputs.shadow-nvim.nixosModules.default
+            inputs.noctalia.nixosModules.default
             {
-              # Use the configured pkgs from perSystem
-              nixpkgs.pkgs = withSystem config.nixpkgs.hostPlatform.system (
-                { pkgs, ... }: # perSystem module arguments
-                pkgs
-              );
+              programs.hyprland.package = inputs.hyprland.packages.${system}.hyprland;
+              programs.hyprland.portalPackage = inputs.hyprland.packages.${system}.xdg-desktop-portal-hyprland;
+              programs.hyprlock.package = inputs.hyprlock.packages.${system}.hyprlock;
+              home-manager = {
+                sharedModules = [
+                  inputs.sops-nix.homeModules.sops
+                  ./modules/options.nix
+                ];
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                # first firefox activation clobbers the imperative profiles.ini;
+                # back up instead of failing
+                backupFileExtension = "backup";
+                users.insipx =
+                  { ... }:
+                  {
+                    imports = [
+                      inputs.noctalia.homeModules.default
+                      inputs.catppuccin.homeModules.catppuccin
+                      inputs.hyprland.homeManagerModules.default
+                      inputs.textfox.homeManagerModules.default
+                      options
+                      ./home-manager
+                      ./home-manager/machine-specific/linux
+                    ];
+                  };
+                extraSpecialArgs = { inherit inputs; };
+              };
             }
-          )
-        ];
-        specialArgs = {
-          inherit inputs;
+            # inputs.nixpkgs.nixosModules.readOnlyPkgs
+            (
+              { config, ... }:
+              {
+                # Use the configured pkgs from perSystem
+                nixpkgs.pkgs = withSystem config.nixpkgs.hostPlatform.system (
+                  { pkgs, ... }: # perSystem module arguments
+                  pkgs
+                );
+              }
+            )
+          ];
+          specialArgs = {
+            inherit inputs;
+          };
         };
-      };
       nixosConfigurations.arm64Builder = inputs.nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
         modules = [
@@ -232,7 +203,9 @@
               services.openssh = {
                 enable = true;
               };
-              networking.firewall.allowedTCPPorts = [ 22 ];
+              networking.firewall.allowedTCPPorts = [
+                22
+              ];
 
               environment.systemPackages = with pkgs; [
                 cachix
@@ -246,10 +219,10 @@
       };
       darwinConfigurations.cyllene =
         let
-          options = {
-            my.username = "insipx";
-            my.remoteBuilders.enable = true;
-            my.ageKey = "/Users/insipx/Library/Application Support/sops/age/keys.txt";
+          options.my = {
+            username = "insipx";
+            remoteBuilders.enable = true;
+            ageKey = "/Users/insipx/Library/Application Support/sops/age/keys.txt";
           };
         in
         inputs.nix-darwin.lib.darwinSystem {

@@ -6,6 +6,7 @@
 
 let
   username = config.my.username;
+  role = if pkgs.stdenv.hostPlatform.isLinux then config.users.users.insipx.group else "staff";
 in
 {
   sops = {
@@ -24,7 +25,7 @@ in
       nixAccessTokens = {
         mode = "0440";
         owner = username;
-        group = "staff";
+        group = role;
       };
       nixAccessTokensClassic = {
         mode = "0440";
@@ -33,7 +34,7 @@ in
       nixGithubNetrc = {
         mode = "0440";
         owner = "${username}";
-        group = if pkgs.stdenv.hostPlatform.isLinux then config.users.users.insipx.group else "staff";
+        group = role;
       };
     };
   };

@@ -3,7 +3,6 @@
   ...
 }:
 {
-  inherit (pkgs) lib;
   imports = [
     ./ghostty.nix
     ./jujutsu.nix

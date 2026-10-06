@@ -18,6 +18,9 @@ let
   '';
 in
 {
+  networking.firewall.allowedTCPPorts = [
+    8080
+  ];
   nix.settings.allowed-impure-host-deps = [
     "/bin/sh"
     "/dev"
@@ -103,8 +106,6 @@ in
     extraModulePackages = [ ];
     consoleLogLevel = 3;
     initrd = {
-      systemd.enable = true;
-      verbose = false;
       kernelModules = [ ];
       availableKernelModules = [
         "nvme"
@@ -167,23 +168,6 @@ in
       nix-direnv.enable = true;
     };
   };
-  sops = {
-    age = {
-      generateKey = true;
-      keyFile = "./../keys/age-yubikey-identity-e5e2e0d8.txt";
-    };
-    #    secrets.anthropic_key = {
-    #      group = "staff";
-    #      owner = "insipx";
-    #      mode = "0400"; # Read-only by owner
-    #    };
-    #    secrets.cachix_auth_token = {
-    #      group = "staff";
-    #      owner = "insipx";
-    #      mode = "0400"; # Read-only by owner
-    #    };
-    defaultSopsFile = ./../secrets/env.yaml;
-  };
   programs = {
     fish.enable = true;
   }; # Select internationalisation properties.
@@ -213,6 +197,7 @@ in
       "input"
       "seat"
       "libvirtd"
+      "dialout"
     ]; # Enable ‘sudo’ for the user.
     packages = with pkgs; [
       tree
@@ -256,6 +241,7 @@ in
     libusb1
     pwvucontrol
     pavucontrol
+    pipewire.jack
     alsa-utils
     google-chrome
     vlc

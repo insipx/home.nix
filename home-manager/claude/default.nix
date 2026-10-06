@@ -45,7 +45,6 @@ in
       // {
         hallmark = "${inputs.hallmark-skill}/skills/hallmark";
         gh-stack = "${inputs.gh-stack-skill}/skills/gh-stack";
-        adversarial-review = "${inputs.noodle-skills}/.agents/skills/adversarial-review";
         jujutsu = "${inputs.jujutsu-skill}/jujutsu";
       };
 
@@ -74,7 +73,6 @@ in
 
   home.packages = with pkgs; [
     llm-agents.code-review-graph
-    mcp-server-filesystem
     notion-mcp-server
     github-mcp-server
     mcp-nixos
