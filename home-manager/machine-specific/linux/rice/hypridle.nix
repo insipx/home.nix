@@ -40,7 +40,7 @@ _: {
   programs.hyprlock = {
     enable = true;
     settings.animations = {
-      enable = true;
+      enabled = true;
     };
   };
 }

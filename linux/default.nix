@@ -138,6 +138,8 @@ in
       font-size = 16;
     };
     hyprland.enable = true;
+    # Home Manager configures the UI; NixOS supplies the PAM authentication service.
+    hyprlock.enable = true;
     gamescope = {
       enable = true;
       capSysNice = true;
@@ -198,6 +200,7 @@ in
       "seat"
       "libvirtd"
       "dialout"
+      "wireshark"
     ]; # Enable ‘sudo’ for the user.
     packages = with pkgs; [
       tree

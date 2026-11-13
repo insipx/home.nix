@@ -31,8 +31,22 @@
       settings.Resolve.DNSOverTLS = "opportunistic";
     };
 
-    displayManager.lemurs = {
+ t   displayManager.lemurs = {
       enable = true;
+      # Upstream PR #261 fixes session loss on resume; nixpkgs still ships 0.4.0.
+      # Drop this pin once nixpkgs includes the fix.
+      package = pkgs.lemurs.overrideAttrs (final: _old: {
+        src = pkgs.fetchFromGitHub {
+          owner = "coastalwhite";
+          repo = "lemurs";
+          rev = "966a06197243d559a9b44a2e49f9b9f9e7f307ed";
+          hash = "sha256-rx6HgSCkR0eYh+wO7t9M93Ek8BhaYdA0QvfwrGNfIss=";
+        };
+        cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
+          inherit (final) src;
+          hash = "sha256-7mSzw1pkejMeEnvYzTaleR7wJtPIIHlw7/Rm9GqTWjQ=";
+        };
+      });
       settings.environment_switcher.include_tty_shell = true;
     };
     seatd.enable = true;
