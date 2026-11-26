@@ -21,6 +21,9 @@ in
   networking.firewall.allowedTCPPorts = [
     8080
   ];
+  networking.firewall.allowedUDPPorts = [
+    54444
+  ];
   nix.settings.allowed-impure-host-deps = [
     "/bin/sh"
     "/dev"
@@ -138,6 +141,10 @@ in
       font-size = 16;
     };
     hyprland.enable = true;
+    wireshark = {
+      enable = true;
+      package = pkgs.wireshark;
+    };
     # Home Manager configures the UI; NixOS supplies the PAM authentication service.
     hyprlock.enable = true;
     gamescope = {

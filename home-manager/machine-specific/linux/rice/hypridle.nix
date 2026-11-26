@@ -1,11 +1,11 @@
-_: {
+{ config, lib, ... }: {
   services = {
     hypridle = {
       enable = true;
       settings = {
         general = {
           ignore_dbus_inhibit = false;
-          lock_cmd = "pidof hyprlock || hyprlock";
+          lock_cmd = "pidof hyprlock || ${lib.getExe config.programs.hyprlock.package}";
           before_sleep_cmd = "loginctl lock-session";
           after_sleep_cmd = "hyprctl dispatch dpms on";
         };

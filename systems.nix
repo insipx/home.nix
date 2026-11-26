@@ -81,7 +81,7 @@
             {
               programs.hyprland.package = inputs.hyprland.packages.${system}.hyprland;
               programs.hyprland.portalPackage = inputs.hyprland.packages.${system}.xdg-desktop-portal-hyprland;
-              programs.hyprlock.package = inputs.hyprlock.packages.${system}.hyprlock;
+              # Use the system nixpkgs build so dlopened PAM modules share its libc.
               home-manager = {
                 sharedModules = [
                   inputs.sops-nix.homeModules.sops

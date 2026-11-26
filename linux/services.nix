@@ -31,22 +31,24 @@
       settings.Resolve.DNSOverTLS = "opportunistic";
     };
 
- t   displayManager.lemurs = {
+    displayManager.lemurs = {
       enable = true;
       # Upstream PR #261 fixes session loss on resume; nixpkgs still ships 0.4.0.
       # Drop this pin once nixpkgs includes the fix.
-      package = pkgs.lemurs.overrideAttrs (final: _old: {
-        src = pkgs.fetchFromGitHub {
-          owner = "coastalwhite";
-          repo = "lemurs";
-          rev = "966a06197243d559a9b44a2e49f9b9f9e7f307ed";
-          hash = "sha256-rx6HgSCkR0eYh+wO7t9M93Ek8BhaYdA0QvfwrGNfIss=";
-        };
-        cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
-          inherit (final) src;
-          hash = "sha256-7mSzw1pkejMeEnvYzTaleR7wJtPIIHlw7/Rm9GqTWjQ=";
-        };
-      });
+      package = pkgs.lemurs.overrideAttrs (
+        final: _old: {
+          src = pkgs.fetchFromGitHub {
+            owner = "coastalwhite";
+            repo = "lemurs";
+            rev = "966a06197243d559a9b44a2e49f9b9f9e7f307ed";
+            hash = "sha256-rx6HgSCkR0eYh+wO7t9M93Ek8BhaYdA0QvfwrGNfIss=";
+          };
+          cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
+            inherit (final) src;
+            hash = "sha256-7mSzw1pkejMeEnvYzTaleR7wJtPIIHlw7/Rm9GqTWjQ=";
+          };
+        }
+      );
       settings.environment_switcher.include_tty_shell = true;
     };
     seatd.enable = true;
@@ -60,6 +62,9 @@
         # seat, so the uaccess tag from libfido2's rules grants nothing; give
         # FIDO tokens (webauthn hidraw interface) to the seat group instead
         SUBSYSTEM=="hidraw", ENV{ID_FIDO_TOKEN}=="1", GROUP="seat", MODE="0660"
+        SUBSYSTEM=="hidraw", ATTRS{serial}=="*vial:f64c2b3c*", GROUP="seat", MODE="0660", TAG+="uaccess"
+        # The Keebart Sofle uses its hardware serial on the Raw HID interface.
+        SUBSYSTEM=="hidraw", ENV{ID_SERIAL}=="Keebart_Sofle_Choc_Pro_E46728179F3C2231", ENV{ID_USB_INTERFACE_NUM}=="01", GROUP="seat", MODE="0660"
       '';
       packages = [
         pkgs.yubikey-personalization
