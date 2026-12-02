@@ -5,6 +5,8 @@ let
   ollama = config.home-manager.users.${username}.services.ollama;
 in
 {
+  imports = [ ./qwen3-tts.nix ];
+
   # Start at boot, even without a GUI login. Keep the existing package and
   # models in the user's home, but prevent the login agent competing for its port.
   home-manager.users.${username} = {
