@@ -63,11 +63,17 @@ in
   users.users."${username}" = {
     home = "/Users/${username}";
     shell = pkgs.fish;
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILUArrr4oix6p/bSjeuXKi2crVzsuSqSYoz//YJMsTlo cardno:22_670_852"
+    ];
   };
   users.users.nixbuilder = {
     home = "/Users/nixbuilder";
     description = "Nix Remote Builder Account";
     shell = pkgs.fish;
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOIPrcoSB8P1OImd7wxZ7TqW4QQ02JQ4aIhpbtaOmweC root@tanjiro"
+    ];
   };
 
   # The platform the configuration will be used on.
